@@ -1,0 +1,37 @@
+name: Build Toonkor
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            common
+            compiler
+            core
+            gradle
+            lib
+            lib-multisrc
+            src/ko/toonkor
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build toonkor
+        run: ./gradlew :src:ko:toonkor:assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toonkor-apk
+          path: src/ko/toonkor/build/outputs/apk/release/*.apk
