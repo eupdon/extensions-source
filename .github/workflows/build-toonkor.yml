@@ -19,6 +19,7 @@ jobs:
             gradle
             lib
             lib-multisrc
+            lint-rules
             src/ko/toonkor
 
       - uses: actions/setup-java@v4
