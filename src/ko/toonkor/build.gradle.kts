@@ -17,7 +17,7 @@ keiyoushi {
     source {
         lang = "ko"
         baseUrl {
-            custom("https://009.toonkor.net")
+            custom("https://xn--yq5bv6mzmcca.org/")
         }
     }
 }
