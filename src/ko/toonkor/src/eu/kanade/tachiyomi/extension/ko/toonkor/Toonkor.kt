@@ -11,21 +11,16 @@ import keiyoushi.annotation.Source
 import keiyoushi.network.Fetch
 import keiyoushi.network.get
 import keiyoushi.source.KeiSource
-import keiyoushi.source.MirrorPreferences
 import keiyoushi.source.SMangaUpdate
 import keiyoushi.utils.asJsoup
 import keiyoushi.utils.attrOrNull
 import keiyoushi.utils.firstInstanceOrNull
 import keiyoushi.utils.textOrNull
 import keiyoushi.utils.tryParseDate
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonElement
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import okhttp3.Response
 import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
@@ -35,13 +30,6 @@ import java.util.Locale
 
 @Source
 abstract class Toonkor : KeiSource() {
-    // 툰코 and 펀비 move to a new domain every few days, and their old domains redirect to it
-    override suspend fun fetchBaseUrls(client: OkHttpClient): List<String> = coroutineScope {
-        (fetchableBaseUrl as MirrorPreferences).mirrors.map { (_, url) ->
-            async { client.get(url, Fetch.DOCUMENT).use { it.request.url.toString() } }
-        }.awaitAll()
-    }
-
     // The site serves a reduced 30-item listing to Android user agents.
     override fun Headers.Builder.configureHeaders(): Headers.Builder {
         val chromeVersion = CHROME_VERSION_REGEX.find(get("User-Agent").orEmpty())?.groupValues?.get(1) ?: "156"
